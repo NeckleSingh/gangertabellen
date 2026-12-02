@@ -34,6 +34,21 @@
     .game-header #playing-as{margin:0 0 8px}
     .game-header #game-info{margin:0 0 12px}
     .game-header .topbar{margin-bottom:12px}
+    /* Keep Pause beside the question timer without shrinking either control. */
+    .game-timing{display:flex;align-items:center;gap:8px}
+    .pause-button{width:44px;min-width:44px;min-height:44px;padding:6px;font-size:21px;line-height:1}
+    /* Hide the problem and every answer/exit control while paused. No peeking
+       at the equation or submitting an answer with a keyboard shortcut. */
+    #game.is-paused > :not(.game-header):not(.pause-panel):not(#question){display:none}
+    /* Visibility hides the equation without destroying the celebration animation;
+       its animation clock stays paused instead of restarting on resume. */
+    #game.is-paused > #question{position:absolute;visibility:hidden;pointer-events:none}
+    .pause-panel{padding:28px 15px;text-align:center;border:1px solid #ddd6fe;border-radius:18px;background:#f5f3ff}
+    .pause-panel .pause-icon{font-size:34px;line-height:1;margin-bottom:10px}
+    .pause-panel h2{margin-bottom:8px}
+    .pause-panel p{color:#526277;line-height:1.45;margin:0 0 20px}
+    .pause-panel button{max-width:300px}
+    #game.is-paused .wiggle{animation-play-state:paused}
     .pill{background:#f5f3ff;border:1px solid #ddd6fe;color:#4c1d95;border-radius:999px;padding:8px 12px;font-weight:800;font-size:14px;font-variant-numeric:tabular-nums}
     .clock{background:#ecfeff;border-color:#a5f3fc;color:#155e75}
     /* Saved lifetime points sit beside the player name, below “Your page”.
@@ -311,7 +326,13 @@
         <!-- Player and level first; score and timer immediately above the question. -->
         <p class="small-heading" id="playing-as"></p>
         <p class="sub" id="game-info" data-i18n="gameInfo">Räkna ut talet. Du får prova igen om det blir fel!</p>
-        <div class="topbar"><span class="pill" id="tally">⭐ Klara: 0</span><span class="pill clock" id="timer" role="timer" aria-label="Tid på uppgiften" data-i18n-aria="timerLabel">⏱ 0:00</span></div>
+        <div class="topbar"><span class="pill" id="tally">⭐ Klara: 0</span><div class="game-timing"><span class="pill clock" id="timer" role="timer" aria-label="Tid på uppgiften" data-i18n-aria="timerLabel">⏱ 0:00</span><button class="secondary pause-button" id="pause-game" type="button" aria-label="Pausa spelet" title="Pausa spelet">⏸</button></div></div>
+      </div>
+      <div id="pause-panel" class="pause-panel" role="region" aria-labelledby="pause-heading" hidden>
+        <div class="pause-icon" aria-hidden="true">⏸</div>
+        <h2 id="pause-heading" data-i18n="pausedHeading">Pausat!</h2>
+        <p data-i18n="pausedHint">Ta en paus. Fortsätt när du är redo!</p>
+        <button class="primary" id="resume-game" type="button" data-i18n="resumeGame">▶ Fortsätt spela</button>
       </div>
       <div class="question" id="question" aria-label="Uppgift" data-i18n-aria="questionLabel"><p class="expression" id="expression">—</p><div id="celebration" aria-hidden="true"></div></div>
       <form id="answer-form" novalidate>
@@ -362,7 +383,7 @@
         yourGamesInfo:'Här finns dina spel och dina resultat.', playNow:'Spela nu', chooseOperation:'Välj räknesätt', chooseOperationToPlay:'Välj räknesätt för att spela', multiplication:'Multiplikation', multiplicationShort:'Gånger', addition:'Addition', subtraction:'Subtraktion', subtractionShort:'Minus', subtractionLevel:'Upp till 50', subtractionHint:'Starttal upp till 50 · Svaret kan bli 0', division:'Division', divisionShort:'Delat', divisionLevel:'Upp till 80', divisionHint:'Tal upp till 80 · Svaret blir alltid ett heltal', chooseLevel:'Välj nivå', chooseLevelToPlay:'Välj nivå för att spela', level:'Nivå', pastGames:'Tidigare spel',
         noGames:'Du har inte spelat än. Testa ett spel!', clearStats:'Ta bort alla mina resultat',
         gameLabel:'Spel', timerLabel:'Tid på uppgiften', tally:'Klara', playing:'spelar',
-        gameInfo:'Räkna ut talet. Du får prova igen om det blir fel!', questionLabel:'Uppgift',
+        gameInfo:'Räkna ut talet. Du får prova igen om det blir fel!', pauseGame:'Pausa spelet', pausedHeading:'Pausat!', pausedHint:'Ta en paus. Fortsätt när du är redo!', resumeGame:'▶ Fortsätt spela', questionLabel:'Uppgift',
         yourAnswer:'Ditt svar', answerPlaceholder:'Skriv ett tal', keypadLabel:'Sifferknappar', deleteDigit:'Ta bort sista siffran', submit:'Svar', skip:'Hoppa över', next:'Nästa', seeResults:'Se resultat',
         finish:'Klar! Se mina resultat', finishInfo:'Tryck på ”Klar” för att spara spelet.',
         resultsLabel:'Resultat från spelet', greatJob:'Bra jobbat! 🎉', resultsIntro:'Här är dina resultat,',
@@ -390,7 +411,7 @@
         yourGamesInfo:'See your games and scores here.', playNow:'Play now', chooseOperation:'Choose a game', chooseOperationToPlay:'Choose a game to play', multiplication:'Multiplication', multiplicationShort:'Multiply', addition:'Addition', subtraction:'Subtraction', subtractionShort:'Subtract', subtractionLevel:'Up to 50', subtractionHint:'Starting numbers up to 50 · Answers can be 0', division:'Division', divisionShort:'Divide', divisionLevel:'Up to 80', divisionHint:'Numbers up to 80 · Whole-number answers only', chooseLevel:'Choose your level', chooseLevelToPlay:'Choose a level to play', level:'Level', pastGames:'Past games',
         noGames:'No games yet. Try one!', clearStats:'Delete all my results',
         gameLabel:'Game', timerLabel:'Time on this question', tally:'Solved', playing:'is playing',
-        gameInfo:'Work it out. If you get it wrong, try again!', questionLabel:'Question',
+        gameInfo:'Work it out. If you get it wrong, try again!', pauseGame:'Pause game', pausedHeading:'Paused!', pausedHint:'Take a break. Resume when you’re ready!', resumeGame:'▶ Resume game', questionLabel:'Question',
         yourAnswer:'Your answer', answerPlaceholder:'Type a number', keypadLabel:'Number keypad', deleteDigit:'Delete last digit', submit:'Answer', skip:'Skip', next:'Next', seeResults:'See results',
         finish:'Finish! See my results', finishInfo:'Tap “Finish” to save your game.',
         resultsLabel:'Game results', greatJob:'Great job! 🎉', resultsIntro:'Here are your results,',
@@ -463,6 +484,8 @@
       $('lang-en').setAttribute('aria-pressed', String(language === 'en'));
       updateGameActions();
       updateFinishAction();
+      $('pause-game').setAttribute('aria-label',t('pauseGame'));
+      $('pause-game').title = t('pauseGame');
       updateAnswerDisplay();
       updateLevelSelection();
       updateChooser();
@@ -500,6 +523,7 @@
     let questionPool = [], solvedPairs = new Set(), lastPairIndex = null, currentPairIndex = null;
     const NEXT_DELAY_MS = 3000;
     let nextDeadline = null, nextFrame = null, nextPausedAt = null, incorrectFlashTimer = null;
+    let incorrectFlashDeadline = null, incorrectFlashRemaining = null;
     const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
     // Use a different title on the player chooser and dashboard. The game and results
     // already have their own context, so a second large heading would be distracting.
@@ -930,7 +954,7 @@
     touchPointer.addEventListener('change', setInputMode);
     // Every incorrect answer is cleared immediately, so keypad digits always append normally.
     function enterKeypadDigit(key) {
-      if (!useKeypad || $('game').hidden || !current || current.solvedAt !== null) return;
+      if (!useKeypad || $('game').hidden || pausedAt !== null || !current || current.solvedAt !== null) return;
       let value = $('answer').value;
       if (key === 'backspace') value = value.slice(0,-1);
       else if (/^[0-9]$/.test(key)) value = (value + key).slice(0,3);
@@ -950,7 +974,7 @@
       const key = event.key === 'Backspace' ? 'backspace' : event.key;
       if (/^[0-9]$/.test(key) || key === 'backspace') {
         event.preventDefault(); enterKeypadDigit(key);
-      } else if (key === 'Enter' && event.target === document.body && current && current.solvedAt === null) {
+      } else if (key === 'Enter' && event.target === document.body && pausedAt === null && current && current.solvedAt === null) {
         event.preventDefault(); $('answer-form').requestSubmit();
       }
     });
@@ -962,8 +986,66 @@
     }
     // Update the time shown for the active question.
     function updateTimer() {
-      if (current && current.solvedAt === null && !document.hidden && !$('game').hidden) $('timer').textContent = '⏱ ' + time(performance.now() - current.startedAt);
+      if (current && current.solvedAt === null && pausedAt === null && !document.hidden && !$('game').hidden) $('timer').textContent = '⏱ ' + time(performance.now() - current.startedAt);
     }
+    // Manual pause and backgrounding share one stopped clock. Resume adjusts
+    // the active timestamps, so paused time never enters question or game totals.
+    function pauseGame() {
+      if ($('game').hidden || pausedAt !== null) return;
+      const now = performance.now();
+      if (current && current.solvedAt === null) $('timer').textContent = '⏱ ' + time(now - current.startedAt);
+      pausedAt = now;
+      if (nextDeadline !== null) {
+        nextPausedAt = now;
+        if (nextFrame !== null) cancelAnimationFrame(nextFrame);
+        nextFrame = null;
+      }
+      // Freeze the brief wrong-answer highlight as well as celebrations.
+      if (incorrectFlashDeadline !== null) {
+        incorrectFlashRemaining = Math.max(0,incorrectFlashDeadline - now);
+        clearTimeout(incorrectFlashTimer);
+        incorrectFlashTimer = null;
+        incorrectFlashDeadline = null;
+      }
+      $('celebration').classList.add('is-paused');
+      $('game').classList.add('is-paused');
+      $('pause-panel').hidden = false;
+      $('pause-game').hidden = true;
+      if (!document.hidden) $('resume-game').focus();
+    }
+    function resumeGame() {
+      // A hidden Home Screen app must not resume just because of a key event.
+      if ($('game').hidden || pausedAt === null || document.hidden) return;
+      const now = performance.now(), pauseDuration = now - pausedAt;
+      started += pauseDuration;
+      if (current && current.solvedAt === null) {
+        current.startedAt += pauseDuration;
+        current.attemptStartedAt += pauseDuration;
+      }
+      if (nextDeadline !== null && nextPausedAt !== null) nextDeadline += now - nextPausedAt;
+      pausedAt = null; nextPausedAt = null;
+      $('game').classList.remove('is-paused');
+      $('pause-panel').hidden = true;
+      $('pause-game').hidden = false;
+      $('celebration').classList.remove('is-paused');
+      if (incorrectFlashRemaining !== null) {
+        scheduleIncorrectFlash(incorrectFlashRemaining);
+      }
+      updateTimer();
+      updateGameActions();
+      if (nextDeadline !== null) { tickAutoAdvance(); $('skip').focus(); }
+      else if (!useKeypad) $('answer').focus();
+      else $('pause-game').focus();
+    }
+    function resetPauseState() {
+      pausedAt = null; nextPausedAt = null;
+      $('game').classList.remove('is-paused');
+      $('pause-panel').hidden = true;
+      $('pause-game').hidden = false;
+      $('celebration').classList.remove('is-paused');
+    }
+    $('pause-game').addEventListener('click',pauseGame);
+    $('resume-game').addEventListener('click',resumeGame);
     // Record a skipped question even with zero tries when Skip is pressed.
     // When finishing the game, an untouched question is still omitted, as before.
     function archiveCurrent(includeUnattempted = false) {
@@ -1005,7 +1087,7 @@
     }
     function tickAutoAdvance() {
       nextFrame = null;
-      if (nextDeadline === null || document.hidden || $('game').hidden) return;
+      if (nextDeadline === null || pausedAt !== null || document.hidden || $('game').hidden) return;
       const remaining = Math.max(0, nextDeadline - performance.now());
       const label = t(solvedPairs.size === Math.min(MAX_SOLVED_PER_GAME,questionPool.length) ? 'seeResults' : 'next');
       $('next-label').textContent = `${label} (${Math.max(1, Math.ceil(remaining / 1000))})`;
@@ -1027,7 +1109,7 @@
     // Set up a new question without archiving the previous one.
     function newQuestion() {
       stopAutoAdvance();
-      clearTimeout(incorrectFlashTimer);
+      clearIncorrectFlash();
       $('question').classList.remove('wiggle','incorrect');
       $('celebration').replaceChildren();
       $('celebration').classList.remove('is-paused');
@@ -1048,6 +1130,7 @@
       if (!useKeypad) $('answer').focus();
     }
     function advanceQuestion() {
+      if (pausedAt !== null) return;
       stopAutoAdvance();
       // Next never archives an already solved question a second time.
       if (current && current.solvedAt === null) archiveCurrent(true);
@@ -1064,7 +1147,7 @@
       stopAutoAdvance();
       questionPool = buildQuestionPool(gameOperation,gameLevel);
       questions = []; solvedPairs = new Set(); lastPairIndex = null; currentPairIndex = null;
-      current = null; lastSession = null; started = performance.now(); pausedAt = null;
+      current = null; lastSession = null; resetPauseState(); started = performance.now();
       $('playing-as').textContent = `${profileName()} ${t('playing')} · ${operationLabel(gameOperation)} · ${levelLabel(gameLevel)}`;
       $('tally').textContent = `⭐ ${t('tally')}: 0`;
       show('game'); newQuestion(); clearInterval(ticker); ticker = setInterval(updateTimer,100);
@@ -1126,14 +1209,28 @@
       // The next question (or Finish) clears these effects when the countdown ends.
       // No separate timeout: it would end the celebration early after backgrounding.
     }
+    function clearIncorrectFlash() {
+      clearTimeout(incorrectFlashTimer);
+      incorrectFlashTimer = null;
+      incorrectFlashDeadline = null;
+      incorrectFlashRemaining = null;
+    }
+    function scheduleIncorrectFlash(duration) {
+      incorrectFlashRemaining = null;
+      incorrectFlashDeadline = performance.now() + duration;
+      incorrectFlashTimer = setTimeout(() => {
+        $('question').classList.remove('incorrect','wiggle');
+        incorrectFlashTimer = null; incorrectFlashDeadline = null;
+      },duration);
+    }
     // Combine the familiar wiggle with a brief, gentle amber highlight.
     function encourage() {
       const box = $('question');
-      clearTimeout(incorrectFlashTimer);
+      clearIncorrectFlash();
       box.classList.remove('wiggle');
       if (!reducedMotion.matches) { void box.offsetWidth; box.classList.add('wiggle'); }
       box.classList.add('incorrect');
-      incorrectFlashTimer = setTimeout(() => box.classList.remove('incorrect','wiggle'),950);
+      scheduleIncorrectFlash(950);
     }
     // Block non-digit keys. Also remove non-digits from pasted or filled text.
     $('answer').addEventListener('beforeinput', e => {
@@ -1151,14 +1248,14 @@
     // Check an answer. Save each valid attempt and its time.
     $('answer-form').addEventListener('submit',event => {
       event.preventDefault();
-      if (!current || current.solvedAt !== null) return;
+      if (!current || current.solvedAt !== null || pausedAt !== null || document.hidden) return;
       const value = $('answer').value.trim();
       if (!/^[0-9]+$/.test(value)) { feedbackKey = 'enterNumber'; feedbackKind = 'notice'; showFeedback(t(feedbackKey),feedbackKind); if (!useKeypad) $('answer').focus(); return; }
       const now = performance.now(), correct = Number(value) === operationAnswer(gameOperation,current.a,current.b);
       current.attempts.push({correct, ms:now-current.attemptStartedAt});
       current.attemptStartedAt = now;
       if (correct) {
-        clearTimeout(incorrectFlashTimer);
+        clearIncorrectFlash();
         $('question').classList.remove('incorrect','wiggle');
         current.solvedAt = now; current.duration = now-current.startedAt; questions.push(current);
         solvedPairs.add(currentPairIndex);
@@ -1179,33 +1276,9 @@
     });
     // Skip is never a try; after a correct answer, the same button acts as Next.
     $('skip').addEventListener('click',advanceQuestion);
-    // Pausing the Home Screen app must also pause the three-second countdown.
+    // Returning from the Home Screen leaves the game paused until Resume is tapped.
     document.addEventListener('visibilitychange', () => {
-      if ($('game').hidden) return;
-      if (document.hidden) {
-        $('celebration').classList.add('is-paused');
-        if (pausedAt === null) pausedAt = performance.now();
-        if (nextDeadline !== null && nextPausedAt === null) {
-          nextPausedAt = performance.now();
-          if (nextFrame !== null) cancelAnimationFrame(nextFrame);
-          nextFrame = null;
-        }
-      } else if (pausedAt !== null) {
-        $('celebration').classList.remove('is-paused');
-        const pause = performance.now() - pausedAt;
-        started += pause;
-        if (current && current.solvedAt === null) {
-          current.startedAt += pause;
-          current.attemptStartedAt += pause;
-        }
-        pausedAt = null;
-        if (nextDeadline !== null && nextPausedAt !== null) {
-          nextDeadline += performance.now() - nextPausedAt;
-          nextPausedAt = null;
-          tickAutoAdvance();
-        }
-        updateTimer();
-      }
+      if (document.hidden && !$('game').hidden) pauseGame();
     });
     // Show this game's results in the selected language. Saved data stays the same.
     function renderResults(session) {
@@ -1238,12 +1311,13 @@
     // An unfinished question is discarded when finishing; only explicit Skip counts.
     // A game is saved only after at least one solved or skipped question.
     function finishGame() {
+      if (pausedAt !== null) return;
       stopAutoAdvance(); clearInterval(ticker);
-      clearTimeout(incorrectFlashTimer);
+      clearIncorrectFlash();
       $('question').classList.remove('incorrect','wiggle');
       $('celebration').replaceChildren();
-      $('celebration').classList.remove('is-paused');
-      const elapsedMs = (pausedAt ?? performance.now()) - started;
+      const elapsedMs = performance.now() - started;
+      resetPauseState();
       current = null;
       const correct = questions.filter(q => !q.skipped).length;
       const savedWrong = questions.reduce((total,q) => total + q.attempts.filter(a => !a.correct).length, 0);
@@ -1258,10 +1332,10 @@
     $('finish').addEventListener('click', () => {
       if (questions.length > 0) { finishGame(); return; }
       stopAutoAdvance(); clearInterval(ticker);
-      clearTimeout(incorrectFlashTimer);
+      clearIncorrectFlash();
       $('question').classList.remove('incorrect','wiggle');
       $('celebration').replaceChildren();
-      $('celebration').classList.remove('is-paused');
+      resetPauseState();
       current = null;
       openDashboard(selected);
     });
